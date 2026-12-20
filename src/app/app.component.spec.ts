@@ -105,15 +105,26 @@ describe('AppComponent', () => {
     });
   });
 
+  it('should provide direct email and Singapore phone links in the main contact actions', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const actions = fixture.nativeElement.querySelector('.hero-actions') as HTMLElement;
+
+    expect(actions.querySelector('a[href^="mailto:nehabhat345@gmail.com"]')?.textContent).toContain('Email Neha');
+    expect(actions.querySelector('a[href="tel:+6582877436"]')?.textContent).toContain('Call Singapore +65');
+  });
+
   it('should expose direct WhatsApp links to both contact numbers', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.componentInstance.chatOpen = true;
     fixture.detectChanges();
     const links = fixture.nativeElement.querySelectorAll('a[href^="https://wa.me/"]') as NodeListOf<HTMLAnchorElement>;
+    const phoneLink = fixture.nativeElement.querySelector('.assistant-contact a[href="tel:+6582877436"]') as HTMLAnchorElement;
 
     expect(Array.from(links).map(link => link.href)).toEqual([
       'https://wa.me/6582877436?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.',
       'https://wa.me/918826744405?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.'
     ]);
+    expect(phoneLink.textContent).toBe('Call +65');
   });
 });
