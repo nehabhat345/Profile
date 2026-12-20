@@ -14,16 +14,45 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'angular-portfolio' title`, () => {
+  it('should present the senior software engineering profile title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('angular-portfolio');
+    expect(app.title).toContain('Senior Software Engineer');
+    expect(app.title).toContain('Backend Integration');
   });
 
-  it('should render title', () => {
+  it('should render the profile owner', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, angular-portfolio');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Neha Bhat');
+  });
+
+  it('should answer every suggested chatbot question with relevant profile information', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const expectedAnswers = [
+      'Angular 21',
+      'Java/Spring Boot',
+      'Tesseract OCR',
+      'review and send the message'
+    ];
+
+    app.quickQuestions.forEach((question, index) => {
+      app.askQuickQuestion(question);
+      expect(app.chatMessages[app.chatMessages.length - 1].text).toContain(expectedAnswers[index]);
+    });
+  });
+
+  it('should expose direct WhatsApp links to both contact numbers', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.componentInstance.chatOpen = true;
+    fixture.detectChanges();
+    const links = fixture.nativeElement.querySelectorAll('a[href^="https://wa.me/"]') as NodeListOf<HTMLAnchorElement>;
+
+    expect(Array.from(links).map(link => link.href)).toEqual([
+      'https://wa.me/6582877436?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.',
+      'https://wa.me/918826744405?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.'
+    ]);
   });
 });

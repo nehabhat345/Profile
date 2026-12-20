@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
 
 
@@ -15,7 +16,10 @@ import { MatDividerModule } from '@angular/material/divider';
 
 import { trigger, transition, animate, style, stagger, query } from '@angular/animations';
 
-
+type ProfileChatMessage = {
+  sender: 'assistant' | 'visitor';
+  text: string;
+};
 
 // @Component({
 //   selector: 'app-root',
@@ -28,7 +32,7 @@ import { trigger, transition, animate, style, stagger, query } from '@angular/an
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet,
+  imports: [CommonModule, FormsModule, RouterOutlet,
       MatCardModule,
       MatButtonModule,
       MatIconModule,
@@ -60,8 +64,24 @@ import { trigger, transition, animate, style, stagger, query } from '@angular/an
   ]
 })
 export class AppComponent {
+  @ViewChild('assistantMessages') private assistantMessagesElement?: ElementRef<HTMLElement>;
+
   name = 'Neha Bhat';
-  title = 'Full Stack Developer';
+  title = 'Senior Software Engineer | UI Engineering | Backend Integration';
+  chatOpen = false;
+  chatInput = '';
+  chatMessages: ProfileChatMessage[] = [
+    {
+      sender: 'assistant',
+      text: "Hi, I'm Neha's Profile Assistant. Ask me about her experience, UI engineering, backend integration, AI projects, or how to get in touch."
+    }
+  ];
+  quickQuestions = [
+    'Tell me about Neha’s UI engineering work',
+    'How does she integrate UI and backend services?',
+    'What AI projects has she worked on?',
+    'How can I contact Neha?'
+  ];
   contactDetails = {
     email: 'nehabhat345@gmail.com',
     phone: '+6582877436',
@@ -69,7 +89,27 @@ export class AppComponent {
     github: 'https://github.com/nehabhat345'
   };
 
-  skills = ['Angular', 'React', 'Java', 'SQL', 'JavaScript', 'HTML', 'CSS'];
+  skills = [
+    'Senior Software Engineering',
+    'UI Engineering',
+    'Frontend Modernisation',
+    'Backend Integration',
+    'REST API Integration',
+    'UI Team Leadership',
+    'Stakeholder Presentations',
+    'Java & Spring Boot',
+    'Angular',
+    'React',
+    'AWS',
+    'Microservices',
+    'OIDC / SSO',
+    'Data Lineage',
+    'Control-M',
+    'Docker & Kubernetes',
+    'Oracle SQL',
+    'Hugging Face',
+    'Machine Learning POCs'
+  ];
   experience = [
     {
       position: 'Senior Software Engineer',
@@ -96,6 +136,64 @@ export class AppComponent {
       description: 'Developed applications using Java and React.'
     },
   ];
+
+  sendChatMessage(event: Event): void {
+    event.preventDefault();
+    const question = this.chatInput.trim();
+    if (!question) {
+      return;
+    }
+
+    this.chatInput = '';
+    this.replyTo(question);
+  }
+
+  askQuickQuestion(question: string): void {
+    this.replyTo(question);
+  }
+
+  private replyTo(question: string): void {
+    const normalizedQuestion = question.toLowerCase();
+    this.chatMessages = [
+      ...this.chatMessages,
+      { sender: 'visitor', text: question },
+      { sender: 'assistant', text: this.getReply(normalizedQuestion) }
+    ];
+    requestAnimationFrame(() => {
+      const messageList = this.assistantMessagesElement?.nativeElement;
+      if (messageList) {
+        messageList.scrollTop = messageList.scrollHeight;
+      }
+    });
+  }
+
+  private getReply(question: string): string {
+    if (/contact|email|whatsapp|reach|message/.test(question)) {
+      return 'Use the email or WhatsApp links below to contact Neha directly. They open your chosen app; nothing is sent until you review and send the message.';
+    }
+
+    if (/backend|api|integrat|cloud|aws|microservice|oidc|sso|architecture|architect/.test(question)) {
+      return 'As a Senior Software Engineer, Neha integrates Angular and React interfaces with Java/Spring Boot microservices, REST APIs, AWS data services and OIDC/SSO. She also led a frontend migration to modular Angular 21.';
+    }
+
+    if (/ai|machine learning|hugging|fraud|model|agent/.test(question)) {
+      return 'Neha has completed AI and machine-learning training through ARISA and Hugging Face. Her document-fraud proof of concept turned a standalone Python prototype into a responsive Angular application using Tesseract OCR, TensorFlow and Node.js NLP, without relying on external LLM APIs.';
+    }
+
+    if (/ui|ux|front.?end|angular|react|design|user experience/.test(question)) {
+      return 'Neha builds and modernises Angular and React interfaces, led a frontend migration to modular Angular 21, and shapes UI mockups with stakeholders. She steps into UI team leadership and code reviews when needed.';
+    }
+
+    if (/lead|team|manager|stakeholder|presentation|workshop|role|job/.test(question)) {
+      return 'Neha steps into UI team leadership and reviews when needed, presents design and implementation options to business stakeholders, and has led a three-person engineering team. She is exploring senior software engineering and UI-focused leadership roles.';
+    }
+
+    if (/experience|career|years|background/.test(question)) {
+      return 'Neha has 9.5+ years of experience across banking and enterprise technology, focused on UI engineering, frontend-to-backend integration, cloud services, AI proof-of-concept work and team leadership.';
+    }
+
+    return 'I can answer questions about Neha’s experience, UI engineering, frontend/backend integration, AI proof-of-concept work, UI leadership and contact options. Try one of the suggested questions below.';
+  }
 }
 
 
