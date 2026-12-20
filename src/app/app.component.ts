@@ -21,6 +21,11 @@ type ProfileChatMessage = {
   text: string;
 };
 
+type ProfileKnowledgeEntry = {
+  keywords: string[];
+  answer: string;
+};
+
 // @Component({
 //   selector: 'app-root',
 //   standalone: true,
@@ -65,6 +70,65 @@ type ProfileChatMessage = {
 })
 export class AppComponent {
   @ViewChild('assistantMessages') private assistantMessagesElement?: ElementRef<HTMLElement>;
+
+  private readonly profileKnowledge: ProfileKnowledgeEntry[] = [
+    {
+      keywords: ['contact', 'email', 'whatsapp', 'reach', 'message', 'phone', 'linkedin'],
+      answer: 'Use the email or WhatsApp links below to contact Neha directly. They open your chosen app; nothing is sent until you review and send the message.'
+    },
+    {
+      keywords: ['target', 'role', 'job', 'opportunity', 'seeking', 'looking', 'career', 'manager', 'architect', 'specialist', 'transformation'],
+      answer: 'Neha is currently a Senior Software Engineer and is exploring Senior Software Engineer, Technical Lead/Manager, Solution Architect, and AI Transformation Engineer/Specialist roles. Her evidence includes UI and application modernisation, frontend/backend and cloud integration, stakeholder presentations, leading a three-person team, and practical AI-assisted delivery and proof-of-concept work.'
+    },
+    {
+      keywords: ['backend', 'api', 'integrat', 'cloud', 'aws', 'microservice', 'oidc', 'sso', 'architecture', 'java', 'spring', 'rest', 'identity', 'service'],
+      answer: 'As a Senior Software Engineer, Neha integrates Angular and React interfaces with Java/Spring Boot microservices, REST APIs, AWS data services and OIDC/SSO. She also led a frontend migration to modular Angular 21.'
+    },
+    {
+      keywords: ['ai', 'artificial', 'machine', 'learning', 'hugging', 'fraud', 'model', 'agent', 'tensorflow', 'ocr', 'nlp'],
+      answer: 'Neha has completed AI and machine-learning training through ARISA and Hugging Face. Her document-fraud proof of concept turned a standalone Python prototype into a responsive Angular application using Tesseract OCR, TensorFlow and Node.js NLP, without relying on external LLM APIs.'
+    },
+    {
+      keywords: ['ui', 'ux', 'front', 'frontend', 'angular', 'react', 'design', 'user', 'experience', 'mockup', 'interface', 'framework'],
+      answer: 'Neha builds and modernises Angular and React interfaces, led a frontend migration to modular Angular 21, and shapes UI mockups with stakeholders. She steps into UI team leadership and code reviews when needed.'
+    },
+    {
+      keywords: ['lead', 'team', 'manager', 'stakeholder', 'presentation', 'workshop', 'business', 'review', 'leadership'],
+      answer: 'Neha steps into UI team leadership and reviews when needed, presents design and implementation options to business stakeholders, and has led a three-person engineering team. She is exploring Technical Lead/Manager, Solution Architect and AI Transformation roles as well as senior software engineering opportunities.'
+    },
+    {
+      keywords: ['experience', 'career', 'year', 'background', 'banking', 'industry', 'employer'],
+      answer: 'Neha has 9.5+ years of experience across banking and enterprise technology, focused on UI engineering, frontend-to-backend integration, cloud services, AI proof-of-concept work and team leadership.'
+    },
+    {
+      keywords: ['project', 'built', 'selected', 'hackathon', 'reporting', 'billing'],
+      answer: 'Selected work includes modernising regulatory reporting and data-lineage interfaces with Angular 21, a document-fraud proof of concept using Python, OCR, TensorFlow and NLP, and billing/reporting modernisation with a three-person team.'
+    },
+    {
+      keywords: ['certification', 'certificate', 'credential', 'course', 'hugging', 'arisa', 'udemy', 'hackerrank'],
+      answer: 'Neha’s credentials include ARISA AI and machine-learning courses, Hugging Face AI Agents training, Udemy GitHub Copilot for Java/Spring Boot, Google Cloud Java microservices with Spring Boot, and a HackerRank React JS certification.'
+    },
+    {
+      keywords: ['education', 'degree', 'university', 'college', 'language', 'english', 'hindi', 'qualification'],
+      answer: 'Neha holds a B.E. in Electronics & Communication from Model Institute of Engineering and Technology (2012–2016). Her listed languages are English and Hindi, both at full professional proficiency.'
+    },
+    {
+      keywords: ['skill', 'technology', 'technologies', 'stack', 'tool', 'programming'],
+      answer: 'Neha’s profile highlights Angular, React, Java, Spring Boot, REST APIs, AWS, microservices, OIDC/SSO, Oracle SQL, Control-M, Docker, Kubernetes, Argo CD, Hugging Face and machine-learning proof-of-concept work.'
+    }
+  ];
+
+  private readonly queryExpansions: Array<{ terms: string[]; add: string[] }> = [
+    { terms: ['ui', 'ux', 'frontend', 'front end', 'user interface', 'interface', 'visual design', 'framework'], add: ['ui', 'ux', 'angular', 'react', 'mockup'] },
+    { terms: ['backend', 'server side', 'api', 'apis', 'cloud', 'integrate', 'integration'], add: ['backend', 'api', 'aws', 'java', 'spring', 'rest', 'microservice', 'oidc', 'sso'] },
+    { terms: ['job', 'jobs', 'looking for', 'seeking', 'target role', 'career direction', 'opportunity'], add: ['target', 'role', 'career', 'manager', 'architect', 'specialist', 'transformation'] },
+    { terms: ['artificial intelligence', 'machine learning', 'generative ai', 'ai', 'model'], add: ['ai', 'machine', 'learning', 'hugging', 'fraud', 'tensorflow', 'ocr', 'nlp'] },
+    { terms: ['team lead', 'team leadership', 'people manager', 'leadership', 'presentation'], add: ['lead', 'team', 'manager', 'stakeholder', 'presentation', 'business', 'review'] },
+    { terms: ['tech stack', 'programming language', 'technology stack', 'technologies', 'tools'], add: ['skill', 'technology', 'stack', 'angular', 'react', 'java', 'spring', 'aws'] },
+    { terms: ['qualification', 'qualifications'], add: ['certification', 'credential', 'course', 'arisa'] },
+    { terms: ['what did she study', 'where did she study', 'education', 'degree'], add: ['education', 'degree', 'university', 'language', 'english', 'hindi'] },
+    { terms: ['get in touch', 'reach out', 'contact details'], add: ['contact', 'email', 'whatsapp', 'phone', 'linkedin'] }
+  ];
 
   name = 'Neha Bhat';
   title = 'Senior Software Engineer | UI Engineering | Backend Integration';
@@ -171,35 +235,49 @@ export class AppComponent {
   }
 
   private getReply(question: string): string {
-    if (/contact|email|whatsapp|reach|message/.test(question)) {
-      return 'Use the email or WhatsApp links below to contact Neha directly. They open your chosen app; nothing is sent until you review and send the message.';
+    const normalizedQuestion = question.toLowerCase().replace(/[^\w+#\s]/g, ' ');
+    const directQueryTerms = new Set(this.tokenize(normalizedQuestion));
+    const queryTerms = new Set(directQueryTerms);
+
+    for (const expansion of this.queryExpansions) {
+      if (expansion.terms.some(term => normalizedQuestion.includes(term))) {
+        expansion.add.forEach(term => queryTerms.add(term));
+      }
     }
 
-    if (/which roles|target role|targeting|career direction/.test(question)) {
-      return 'Neha is currently a Senior Software Engineer and is exploring Senior Software Engineer, Technical Lead/Manager, Solution Architect, and AI Transformation Engineer/Specialist roles. Her evidence includes UI and application modernisation, frontend/backend and cloud integration, stakeholder presentations, leading a three-person team, and practical AI-assisted delivery and proof-of-concept work.';
-    }
+    const rankedAnswers = this.profileKnowledge
+      .map(entry => ({
+        entry,
+        score: entry.keywords.reduce(
+          (score, keyword) => score
+            + (directQueryTerms.has(keyword) ? 2 : 0)
+            + (!directQueryTerms.has(keyword) && queryTerms.has(keyword) ? 1 : 0),
+          0
+        )
+      }))
+      .sort((left, right) => right.score - left.score);
 
-    if (/backend|api|integrat|cloud|aws|microservice|oidc|sso|architecture|architect/.test(question)) {
-      return 'As a Senior Software Engineer, Neha integrates Angular and React interfaces with Java/Spring Boot microservices, REST APIs, AWS data services and OIDC/SSO. She also led a frontend migration to modular Angular 21.';
-    }
-
-    if (/ai|machine learning|hugging|fraud|model|agent/.test(question)) {
-      return 'Neha has completed AI and machine-learning training through ARISA and Hugging Face. Her document-fraud proof of concept turned a standalone Python prototype into a responsive Angular application using Tesseract OCR, TensorFlow and Node.js NLP, without relying on external LLM APIs.';
-    }
-
-    if (/ui|ux|front.?end|angular|react|design|user experience/.test(question)) {
-      return 'Neha builds and modernises Angular and React interfaces, led a frontend migration to modular Angular 21, and shapes UI mockups with stakeholders. She steps into UI team leadership and code reviews when needed.';
-    }
-
-    if (/lead|team|manager|stakeholder|presentation|workshop|role|job/.test(question)) {
-      return 'Neha steps into UI team leadership and reviews when needed, presents design and implementation options to business stakeholders, and has led a three-person engineering team. She is exploring Technical Lead/Manager, Solution Architect and AI Transformation roles as well as senior software engineering opportunities.';
-    }
-
-    if (/experience|career|years|background/.test(question)) {
-      return 'Neha has 9.5+ years of experience across banking and enterprise technology, focused on UI engineering, frontend-to-backend integration, cloud services, AI proof-of-concept work and team leadership.';
+    if (rankedAnswers[0].score > 0) {
+      return rankedAnswers[0].entry.answer;
     }
 
     return 'I don’t have that detail in the public profile yet. I can help with Neha’s experience, engineering background, projects, credentials or contact options.';
+  }
+
+  private tokenize(text: string): string[] {
+    const stopWords = new Set([
+      'about', 'and', 'are', 'can', 'does', 'for', 'her', 'how', 'is', 'me',
+      'neha', 'of', 'she', 'tell', 'the', 'what', 'which', 'who', 'with'
+    ]);
+
+    return text
+      .split(/\s+/)
+      .map(term => term.endsWith('ies')
+        ? `${term.slice(0, -3)}y`
+        : term.endsWith('s') && !term.endsWith('ss')
+          ? term.slice(0, -1)
+          : term)
+      .filter(term => term.length > 2 && !stopWords.has(term));
   }
 }
 

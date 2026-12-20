@@ -72,6 +72,23 @@ describe('AppComponent', () => {
     expect(fixture.nativeElement.querySelector('.assistant-suggestions')).toBeNull();
   });
 
+  it('should match paraphrased questions to relevant profile answers', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const questions = [
+      { text: 'Which frameworks does she use for the front end?', expected: 'Angular and React' },
+      { text: 'What jobs is she looking for?', expected: 'Solution Architect' },
+      { text: 'What qualifications has she completed?', expected: 'ARISA' },
+      { text: 'Where did she study?', expected: 'Model Institute of Engineering and Technology' },
+      { text: 'What technologies are in her stack?', expected: 'Spring Boot' }
+    ];
+
+    questions.forEach(({ text, expected }) => {
+      app.askQuickQuestion(text);
+      expect(app.chatMessages[app.chatMessages.length - 1].text).toContain(expected);
+    });
+  });
+
   it('should expose direct WhatsApp links to both contact numbers', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.componentInstance.chatOpen = true;
