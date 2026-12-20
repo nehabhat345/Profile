@@ -21,6 +21,19 @@ describe('AppComponent', () => {
     expect(app.title).toContain('Backend Integration');
   });
 
+  it('should clearly show the senior technology roles Neha is targeting', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const roleLabels = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.role-targets span')
+    ).map(label => label.textContent?.trim());
+
+    expect(roleLabels).toContain('Senior Software Engineer');
+    expect(roleLabels).toContain('Senior Technical Lead / Manager');
+    expect(roleLabels).toContain('Solution Architect');
+    expect(roleLabels).toContain('AI Transformation Engineer / Specialist');
+  });
+
   it('should render the profile owner', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -35,6 +48,7 @@ describe('AppComponent', () => {
       'Angular 21',
       'Java/Spring Boot',
       'Tesseract OCR',
+      'Solution Architect',
       'review and send the message'
     ];
 

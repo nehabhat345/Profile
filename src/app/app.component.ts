@@ -80,6 +80,7 @@ export class AppComponent {
     'Tell me about Neha’s UI engineering work',
     'How does she integrate UI and backend services?',
     'What AI projects has she worked on?',
+    'Which roles is Neha targeting?',
     'How can I contact Neha?'
   ];
   contactDetails = {
@@ -172,6 +173,10 @@ export class AppComponent {
       return 'Use the email or WhatsApp links below to contact Neha directly. They open your chosen app; nothing is sent until you review and send the message.';
     }
 
+    if (/which roles|target role|targeting|career direction/.test(question)) {
+      return 'Neha is currently a Senior Software Engineer and is exploring Senior Software Engineer, Technical Lead/Manager, Solution Architect, and AI Transformation Engineer/Specialist roles. Her evidence includes UI and application modernisation, frontend/backend and cloud integration, stakeholder presentations, leading a three-person team, and practical AI-assisted delivery and proof-of-concept work.';
+    }
+
     if (/backend|api|integrat|cloud|aws|microservice|oidc|sso|architecture|architect/.test(question)) {
       return 'As a Senior Software Engineer, Neha integrates Angular and React interfaces with Java/Spring Boot microservices, REST APIs, AWS data services and OIDC/SSO. She also led a frontend migration to modular Angular 21.';
     }
@@ -185,7 +190,7 @@ export class AppComponent {
     }
 
     if (/lead|team|manager|stakeholder|presentation|workshop|role|job/.test(question)) {
-      return 'Neha steps into UI team leadership and reviews when needed, presents design and implementation options to business stakeholders, and has led a three-person engineering team. She is exploring senior software engineering and UI-focused leadership roles.';
+      return 'Neha steps into UI team leadership and reviews when needed, presents design and implementation options to business stakeholders, and has led a three-person engineering team. She is exploring Technical Lead/Manager, Solution Architect and AI Transformation roles as well as senior software engineering opportunities.';
     }
 
     if (/experience|career|years|background/.test(question)) {
