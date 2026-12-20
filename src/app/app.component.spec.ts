@@ -58,6 +58,20 @@ describe('AppComponent', () => {
     });
   });
 
+  it('should hide suggested questions after one is selected', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.componentInstance.chatOpen = true;
+    fixture.detectChanges();
+    const firstSuggestion = fixture.nativeElement.querySelector(
+      '.assistant-suggestions button'
+    ) as HTMLButtonElement;
+
+    firstSuggestion.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.assistant-suggestions')).toBeNull();
+  });
+
   it('should expose direct WhatsApp links to both contact numbers', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.componentInstance.chatOpen = true;

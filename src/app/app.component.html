@@ -263,7 +263,7 @@
       </div>
     </div>
 
-    <div class="assistant-suggestions" aria-label="Suggested questions">
+    <div *ngIf="showQuickQuestions" class="assistant-suggestions" aria-label="Suggested questions">
       <button
         *ngFor="let question of quickQuestions"
         type="button"

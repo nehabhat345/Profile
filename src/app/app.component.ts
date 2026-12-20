@@ -70,6 +70,7 @@ export class AppComponent {
   title = 'Senior Software Engineer | UI Engineering | Backend Integration';
   chatOpen = false;
   chatInput = '';
+  showQuickQuestions = true;
   chatMessages: ProfileChatMessage[] = [
     {
       sender: 'assistant',
@@ -155,6 +156,7 @@ export class AppComponent {
 
   private replyTo(question: string): void {
     const normalizedQuestion = question.toLowerCase();
+    this.showQuickQuestions = false;
     this.chatMessages = [
       ...this.chatMessages,
       { sender: 'visitor', text: question },
@@ -197,7 +199,7 @@ export class AppComponent {
       return 'Neha has 9.5+ years of experience across banking and enterprise technology, focused on UI engineering, frontend-to-backend integration, cloud services, AI proof-of-concept work and team leadership.';
     }
 
-    return 'I can answer questions about Neha’s experience, UI engineering, frontend/backend integration, AI proof-of-concept work, UI leadership and contact options. Try one of the suggested questions below.';
+    return 'I don’t have that detail in the public profile yet. I can help with Neha’s experience, engineering background, projects, credentials or contact options.';
   }
 }
 
