@@ -757,7 +757,6 @@ section[id] {
   }
 
   .main-nav a {
-    display: inline-block;
     white-space: nowrap;
     font-size: 10px;
   }
@@ -797,13 +796,14 @@ section[id] {
   }
 
   .proof-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 25px 0;
     padding-block: 27px;
   }
 
   .proof-item {
-    padding-left: 18px;
+    min-width: 0;
+    padding-inline: 12px;
   }
 
   .proof-item:nth-child(odd) {
@@ -863,10 +863,6 @@ section[id] {
     width: calc(100% - 20px);
   }
 
-  .brand {
-    font-size: 21px;
-  }
-
   .main-nav {
     gap: 5px;
     margin-left: 8px;
@@ -874,6 +870,33 @@ section[id] {
 
   .main-nav a {
     font-size: 9px;
+  }
+
+  .proof-item strong {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 260px) {
+  .brand {
+    font-size: 19px;
+  }
+
+  .main-nav {
+    gap: 1px;
+    margin-left: 4px;
+  }
+
+  .main-nav a {
+    font-size: 8px;
+  }
+
+  .proof-item {
+    padding-inline: 6px;
+  }
+
+  .proof-item strong {
+    font-size: 18px;
   }
 }
 
