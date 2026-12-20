@@ -236,6 +236,28 @@ export class AppComponent {
 
   private getReply(question: string): string {
     const normalizedQuestion = question.toLowerCase().replace(/[^\w+#\s]/g, ' ');
+    const conversationalInput = normalizedQuestion.trim().replace(/\s+/g, ' ');
+
+    if (/^(hi|hello|hey)( there)?$/.test(conversationalInput)) {
+      return 'Hello! I’m Neha’s Profile Assistant. You can ask me about her experience, skills, projects, credentials or contact details.';
+    }
+
+    if (/^(good morning|good afternoon|good evening)( there)?$/.test(conversationalInput)) {
+      return 'Good day! I’m Neha’s Profile Assistant. What would you like to know about her experience or work?';
+    }
+
+    if (/^(how are you|how are you doing)$/.test(conversationalInput)) {
+      return 'I’m here and ready to help! Ask me about Neha’s experience, skills, projects, credentials or contact details.';
+    }
+
+    if (/^(thanks|thank you|thanks a lot|thank you so much)$/.test(conversationalInput)) {
+      return 'You’re welcome! Let me know if you’d like to know anything else about Neha’s profile.';
+    }
+
+    if (/^(bye|goodbye|see you|see you later)$/.test(conversationalInput)) {
+      return 'Thanks for visiting Neha’s profile. Have a great day!';
+    }
+
     const directQueryTerms = new Set(this.tokenize(normalizedQuestion));
     const queryTerms = new Set(directQueryTerms);
 

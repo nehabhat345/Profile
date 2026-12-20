@@ -89,6 +89,22 @@ describe('AppComponent', () => {
     });
   });
 
+  it('should respond naturally to greetings and common conversational messages', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const messages = [
+      { text: 'Hello!', expected: 'Hello!' },
+      { text: 'How are you?', expected: 'ready to help' },
+      { text: 'Thanks!', expected: 'You’re welcome!' },
+      { text: 'Goodbye', expected: 'Have a great day' }
+    ];
+
+    messages.forEach(({ text, expected }) => {
+      app.askQuickQuestion(text);
+      expect(app.chatMessages[app.chatMessages.length - 1].text).toContain(expected);
+    });
+  });
+
   it('should expose direct WhatsApp links to both contact numbers', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.componentInstance.chatOpen = true;
