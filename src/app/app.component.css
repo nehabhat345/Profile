@@ -858,6 +858,25 @@ section[id] {
   }
 }
 
+@media (max-width: 340px) {
+  .header-inner {
+    width: calc(100% - 20px);
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  .main-nav {
+    gap: 5px;
+    margin-left: 8px;
+  }
+
+  .main-nav a {
+    font-size: 9px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1122,5 +1141,17 @@ section[id] {
     min-height: 48px;
     padding-inline: 15px;
     font-size: 12px;
+  }
+}
+
+@supports (height: 100dvh) {
+  .assistant-panel {
+    max-height: min(690px, calc(100dvh - 105px));
+  }
+
+  @media (max-width: 600px) {
+    .assistant-panel {
+      max-height: calc(100dvh - 86px);
+    }
   }
 }
