@@ -239,6 +239,20 @@
 </footer>
 
 <aside class="assistant-widget">
+  <ng-template #assistantAvatar>
+    <svg class="assistant-avatar-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <circle cx="24" cy="24" r="23" fill="#dff1ed" />
+      <path d="M24 8v5" stroke="#20394c" stroke-width="2" stroke-linecap="round" />
+      <circle cx="24" cy="7" r="3" fill="#c26e4a" />
+      <rect x="9" y="14" width="30" height="25" rx="10" fill="#fff" stroke="#20394c" stroke-width="1.5" />
+      <circle class="assistant-avatar-eye" cx="18" cy="24" r="2" fill="#20394c" />
+      <circle class="assistant-avatar-eye" cx="30" cy="24" r="2" fill="#20394c" />
+      <circle cx="14" cy="29" r="1.5" fill="#e9b49b" />
+      <circle cx="34" cy="29" r="1.5" fill="#e9b49b" />
+      <path d="M19 31q5 5 10 0" fill="none" stroke="#c26e4a" stroke-linecap="round" stroke-width="1.8" />
+    </svg>
+  </ng-template>
+
   <section
     *ngIf="chatOpen"
     id="assistant-panel"
@@ -246,27 +260,43 @@
     role="dialog"
     aria-modal="false"
     aria-labelledby="assistant-title"
+    (keydown.escape)="chatOpen = false"
   >
     <header class="assistant-header">
-      <div>
-        <p class="assistant-kicker">ON-PAGE PROFILE NLP</p>
-        <h2 id="assistant-title">Neha’s Profile Assistant</h2>
-        <p>Ask naturally about Neha’s experience and work.</p>
+      <div class="assistant-header-identity">
+        <span class="assistant-avatar assistant-avatar-header" aria-hidden="true">
+          <ng-container *ngTemplateOutlet="assistantAvatar"></ng-container>
+        </span>
+        <div>
+          <p class="assistant-kicker">AUTOMATED PROFILE ASSISTANT</p>
+          <h2 id="assistant-title">Neha’s AI Profile Guide</h2>
+          <p>Helpful profile answers · not Neha replying live</p>
+        </div>
       </div>
-      <button class="assistant-close" type="button" aria-label="Close assistant" (click)="chatOpen = false">×</button>
+      <div class="assistant-header-actions">
+        <button class="assistant-reset" type="button" aria-label="Start a new chat" title="Start a new chat" (click)="clearChat()">↻</button>
+        <button class="assistant-close" type="button" aria-label="Close assistant" (click)="chatOpen = false">×</button>
+      </div>
     </header>
 
-    <div #assistantMessages class="assistant-messages" aria-live="polite" aria-relevant="additions text">
+    <div #assistantMessages class="assistant-messages" role="log" aria-label="Chat conversation" aria-live="polite" aria-relevant="additions text">
       <div
         *ngFor="let message of chatMessages"
-        class="assistant-message"
-        [class.visitor-message]="message.sender === 'visitor'"
+        class="assistant-message-row"
+        [class.visitor-message-row]="message.sender === 'visitor'"
       >
-        {{ message.text }}
+        <span *ngIf="message.sender === 'assistant'" class="assistant-avatar assistant-message-avatar" aria-hidden="true">
+          <ng-container *ngTemplateOutlet="assistantAvatar"></ng-container>
+        </span>
+        <div class="assistant-message-content">
+          <span class="assistant-speaker">{{ message.sender === 'assistant' ? 'Neha’s AI profile guide' : 'You' }}</span>
+          <div class="assistant-message" [class.visitor-message]="message.sender === 'visitor'">{{ message.text }}</div>
+        </div>
       </div>
     </div>
 
-    <div *ngIf="showQuickQuestions" class="assistant-suggestions" aria-label="Suggested questions">
+    <div *ngIf="showQuickQuestions" class="assistant-suggestions" aria-label="Choose a topic to ask about">
+      <span class="suggestions-heading">Explore a topic</span>
       <button
         *ngFor="let question of quickQuestions"
         type="button"
@@ -276,18 +306,25 @@
       </button>
     </div>
 
+    <div *ngIf="!showQuickQuestions && followUpQuestions.length" class="assistant-followups" aria-label="Suggested follow-up questions">
+      <span class="suggestions-heading">Keep exploring</span>
+      <button *ngFor="let question of followUpQuestions" type="button" (click)="askQuickQuestion(question)">
+        {{ question }}
+      </button>
+    </div>
+
     <form class="assistant-input-row" (submit)="sendChatMessage($event)">
-      <label class="visually-hidden" for="assistant-input">Ask a question about Neha</label>
+      <label class="visually-hidden" for="assistant-input">Ask Neha’s AI Profile Guide a question</label>
       <input
         id="assistant-input"
         name="question"
         type="text"
         autocomplete="off"
         maxlength="240"
-        placeholder="Ask a question..."
+        placeholder="Ask anything about Neha..."
         [(ngModel)]="chatInput"
       />
-      <button type="submit" [disabled]="!chatInput.trim()" aria-label="Send question">Send</button>
+      <button type="submit" [disabled]="!chatInput.trim()" aria-label="Send question">Send <span aria-hidden="true">↗</span></button>
     </form>
 
     <div class="assistant-contact">
@@ -295,9 +332,8 @@
       <a href="mailto:{{ contactDetails.email }}?subject=Career%20Opportunity">Email</a>
       <a href="tel:{{ contactDetails.phone }}">Call +65</a>
       <a href="https://wa.me/6582877436?text=Hello%20Neha%2C%20I%20found%20your%20portfolio." target="_blank" rel="noopener">WhatsApp +65</a>
-      <a href="https://wa.me/918826744405?text=Hello%20Neha%2C%20I%20found%20your%20portfolio." target="_blank" rel="noopener">WhatsApp +91</a>
     </div>
-    <p class="assistant-privacy">Answers are matched locally to this public profile. No chat history is stored or sent to an external AI service.</p>
+    <p class="assistant-privacy">Automated answers are matched locally to this public profile. Your messages aren’t stored or sent to an external AI service. For anything personal, contact Neha directly.</p>
   </section>
 
   <button
@@ -307,7 +343,9 @@
     aria-controls="assistant-panel"
     (click)="chatOpen = !chatOpen"
   >
-    <span class="assistant-launcher-icon" aria-hidden="true">✳</span>
-    <span>{{ chatOpen ? 'Close assistant' : 'Ask Neha’s Profile Assistant' }}</span>
+    <span class="assistant-avatar assistant-launcher-avatar" aria-hidden="true">
+      <ng-container *ngTemplateOutlet="assistantAvatar"></ng-container>
+    </span>
+    <span>{{ chatOpen ? 'Close assistant' : 'Chat with Neha’s AI Profile Guide' }}</span>
   </button>
 </aside>

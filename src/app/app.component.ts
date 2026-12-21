@@ -89,7 +89,7 @@ export class AppComponent {
       answer: 'Neha has completed AI and machine-learning training through ARISA and Hugging Face. Her document-fraud proof of concept turned a standalone Python prototype into a responsive Angular application using Tesseract OCR, TensorFlow and Node.js NLP, without relying on external LLM APIs.'
     },
     {
-      keywords: ['ui', 'ux', 'front', 'frontend', 'angular', 'react', 'design', 'user', 'experience', 'mockup', 'interface', 'framework'],
+      keywords: ['ui', 'ux', 'front', 'frontend', 'angular', 'react', 'design', 'user', 'mockup', 'interface', 'framework'],
       answer: 'Neha builds and modernises Angular and React interfaces, led a frontend migration to modular Angular 21, and shapes UI mockups with stakeholders. She steps into UI team leadership and code reviews when needed.'
     },
     {
@@ -125,6 +125,8 @@ export class AppComponent {
     { terms: ['artificial intelligence', 'machine learning', 'generative ai', 'ai', 'model'], add: ['ai', 'machine', 'learning', 'hugging', 'fraud', 'tensorflow', 'ocr', 'nlp'] },
     { terms: ['team lead', 'team leadership', 'people manager', 'leadership', 'presentation'], add: ['lead', 'team', 'manager', 'stakeholder', 'presentation', 'business', 'review'] },
     { terms: ['tech stack', 'programming language', 'technology stack', 'technologies', 'tools'], add: ['skill', 'technology', 'stack', 'angular', 'react', 'java', 'spring', 'aws'] },
+    { terms: ['work history', 'career history', 'years of experience', 'companies', 'employers', 'where has she worked'], add: ['experience', 'career', 'background', 'employer', 'industry'] },
+    { terms: ['portfolio', 'examples of work', 'case study', 'case studies'], add: ['project', 'built', 'selected', 'hackathon'] },
     { terms: ['qualification', 'qualifications'], add: ['certification', 'credential', 'course', 'arisa'] },
     { terms: ['what did she study', 'where did she study', 'education', 'degree'], add: ['education', 'degree', 'university', 'language', 'english', 'hindi'] },
     { terms: ['get in touch', 'reach out', 'contact details'], add: ['contact', 'email', 'whatsapp', 'phone', 'linkedin'] }
@@ -135,19 +137,22 @@ export class AppComponent {
   chatOpen = false;
   chatInput = '';
   showQuickQuestions = true;
+  followUpQuestions: string[] = [];
   chatMessages: ProfileChatMessage[] = [
     {
       sender: 'assistant',
-      text: "Hi, I'm Neha's Profile Assistant. Ask me about her experience, UI engineering, backend integration, AI projects, or how to get in touch."
+      text: "Hi! I’m Neha’s AI Profile Guide, an automated assistant—not Neha replying live. Ask me about her experience, skills, projects, career goals, or how to get in touch."
     }
   ];
   quickQuestions = [
-    'Tell me about Neha’s UI engineering work',
-    'How does she integrate UI and backend services?',
-    'What AI projects has she worked on?',
-    'Which roles is Neha targeting?',
-    'How can I contact Neha?'
+    'Experience',
+    'Skills & technology',
+    'Projects',
+    'Career goals',
+    'Education',
+    'Contact'
   ];
+  private readonly welcomeMessage = this.chatMessages[0];
   contactDetails = {
     email: 'nehabhat345@gmail.com',
     phone: '+6582877436',
@@ -218,9 +223,17 @@ export class AppComponent {
     this.replyTo(question);
   }
 
+  clearChat(): void {
+    this.chatMessages = [this.welcomeMessage];
+    this.showQuickQuestions = true;
+    this.followUpQuestions = [];
+    this.chatInput = '';
+  }
+
   private replyTo(question: string): void {
     const normalizedQuestion = question.toLowerCase();
     this.showQuickQuestions = false;
+    this.followUpQuestions = this.getFollowUpQuestions(normalizedQuestion);
     this.chatMessages = [
       ...this.chatMessages,
       { sender: 'visitor', text: question },
@@ -239,11 +252,19 @@ export class AppComponent {
     const conversationalInput = normalizedQuestion.trim().replace(/\s+/g, ' ');
 
     if (/^(hi|hello|hey)( there)?$/.test(conversationalInput)) {
-      return 'Hello! I’m Neha’s Profile Assistant. You can ask me about her experience, skills, projects, credentials or contact details.';
+      return 'Hello! I’m Neha’s AI Profile Guide, an automated assistant—not Neha replying live. You can ask me about her experience, skills, projects, career goals, credentials or contact details.';
+    }
+
+    if (/\b(who are you|are you (a )?bot|are you (real|neha)|is this neha)\b/.test(conversationalInput)) {
+      return 'I’m an automated assistant on Neha’s portfolio, not Neha replying live. I match your question to information in her public profile; you can contact Neha directly using the links below.';
+    }
+
+    if (/\b(what can i ask|what can you do|help me|help)\b/.test(conversationalInput)) {
+      return 'Ask me in your own words about Neha’s experience, skills, projects, AI work, education, certifications, career goals or contact options. I can only answer from the information published on this portfolio.';
     }
 
     if (/^(good morning|good afternoon|good evening)( there)?$/.test(conversationalInput)) {
-      return 'Good day! I’m Neha’s Profile Assistant. What would you like to know about her experience or work?';
+      return 'Good day! I’m Neha’s AI Profile Guide, an automated assistant. What would you like to know about her experience or work?';
     }
 
     if (/^(how are you|how are you doing)$/.test(conversationalInput)) {
@@ -300,6 +321,31 @@ export class AppComponent {
           ? term.slice(0, -1)
           : term)
       .filter(term => term.length > 2 && !stopWords.has(term));
+  }
+
+  private getFollowUpQuestions(question: string): string[] {
+    const normalizedQuestion = this.tokenize(question).join(' ');
+    const hasAny = (...keywords: string[]) => keywords.some(keyword => normalizedQuestion.includes(keyword));
+
+    if (hasAny('contact', 'email', 'whatsapp', 'reach', 'message', 'phone', 'linkedin')) {
+      return ['What roles is Neha looking for?', 'What experience does Neha bring?'];
+    }
+    if (hasAny('ai', 'artificial', 'machine', 'learning', 'tensorflow', 'nlp', 'ocr', 'fraud')) {
+      return ['Tell me about the document-fraud project', 'What technologies does Neha use?', 'How can I contact Neha?'];
+    }
+    if (hasAny('role', 'job', 'career', 'seeking', 'looking', 'opportunit', 'architect', 'manager')) {
+      return ['What experience supports these roles?', 'Tell me about Neha’s leadership', 'How can I contact Neha?'];
+    }
+    if (hasAny('skill', 'technology', 'technolog', 'stack', 'tool', 'framework', 'angular', 'react', 'java', 'cloud')) {
+      return ['Tell me about Neha’s UI engineering work', 'How does she integrate UI and backend?', 'What projects has Neha worked on?'];
+    }
+    if (hasAny('project', 'built', 'work', 'hackathon', 'reporting', 'billing')) {
+      return ['What technologies were used?', 'Tell me about Neha’s experience', 'How can I contact Neha?'];
+    }
+    if (hasAny('education', 'degree', 'study', 'certification', 'certificate', 'course', 'credential')) {
+      return ['What skills does Neha bring?', 'What roles is Neha looking for?', 'How can I contact Neha?'];
+    }
+    return ['Tell me about Neha’s experience', 'What projects has she worked on?', 'How can I contact Neha?'];
   }
 }
 

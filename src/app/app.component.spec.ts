@@ -45,11 +45,12 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const expectedAnswers = [
-      'Angular 21',
-      'Java/Spring Boot',
-      'Tesseract OCR',
+      '9.5+ years',
+      'Angular',
+      'Selected work',
       'Solution Architect',
-      'review and send the message'
+      'Model Institute of Engineering and Technology',
+      'email or WhatsApp links'
     ];
 
     app.quickQuestions.forEach((question, index) => {
@@ -105,6 +106,52 @@ describe('AppComponent', () => {
     });
   });
 
+  it('should clearly identify itself as an automated assistant when asked', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+
+    app.askQuickQuestion('Are you a bot?');
+
+    expect(app.chatMessages[app.chatMessages.length - 1].text).toContain('automated assistant');
+    expect(app.chatMessages[app.chatMessages.length - 1].text).toContain('not Neha replying live');
+  });
+
+  it('should provide topic-based entry points, contextual follow-ups, and a way to restart', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+
+    expect(app.quickQuestions).toEqual([
+      'Experience',
+      'Skills & technology',
+      'Projects',
+      'Career goals',
+      'Education',
+      'Contact'
+    ]);
+
+    app.askQuickQuestion('Projects');
+    expect(app.followUpQuestions).toContain('What technologies were used?');
+    expect(app.chatMessages.length).toBe(3);
+
+    app.clearChat();
+    expect(app.chatMessages.length).toBe(1);
+    expect(app.showQuickQuestions).toBeTrue();
+    expect(app.followUpQuestions).toEqual([]);
+  });
+
+  it('should render an animated bot avatar and disclose the automated identity', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.componentInstance.chatOpen = true;
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelectorAll('.assistant-avatar-art').length).toBe(3);
+    expect(compiled.querySelector('.assistant-avatar img')).toBeNull();
+    expect(compiled.querySelector('#assistant-title')?.textContent).toBe('Neha’s AI Profile Guide');
+    expect(compiled.querySelector('.assistant-kicker')?.textContent).toContain('AUTOMATED PROFILE ASSISTANT');
+    expect(compiled.querySelector('.assistant-privacy')?.textContent).toContain('matched locally');
+  });
+
   it('should provide direct email and Singapore phone links in the main contact actions', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
@@ -114,7 +161,7 @@ describe('AppComponent', () => {
     expect(actions.querySelector('a[href="tel:+6582877436"]')?.textContent).toContain('Call Singapore +65');
   });
 
-  it('should expose direct WhatsApp links to both contact numbers', () => {
+  it('should expose only the Singapore WhatsApp contact link', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.componentInstance.chatOpen = true;
     fixture.detectChanges();
@@ -122,8 +169,7 @@ describe('AppComponent', () => {
     const phoneLink = fixture.nativeElement.querySelector('.assistant-contact a[href="tel:+6582877436"]') as HTMLAnchorElement;
 
     expect(Array.from(links).map(link => link.href)).toEqual([
-      'https://wa.me/6582877436?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.',
-      'https://wa.me/918826744405?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.'
+      'https://wa.me/6582877436?text=Hello%20Neha%2C%20I%20found%20your%20portfolio.'
     ]);
     expect(phoneLink.textContent).toBe('Call +65');
   });
